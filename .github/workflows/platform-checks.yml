@@ -36,8 +36,8 @@ jobs:
 
       - name: Helm render
         run: |
-          helm lint mychart
-          helm template demo ./mychart --skip-tests > rendered.yaml
+          helm lint ./examples/mychart
+          helm template demo ./examples/mychart --skip-tests > rendered.yaml
 
       - name: kube-score
         if: ${{ !cancelled() }}
