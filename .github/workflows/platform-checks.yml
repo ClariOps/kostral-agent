@@ -1,0 +1,56 @@
+name: platform-checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v4.3.3
+
+      - name: Install tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP"
+          get() { # url sha256 binary
+            curl -sSfLo tool.tgz "$1"
+            echo "$2  tool.tgz" | sha256sum -c -
+            tar xzf tool.tgz -C bin "$3"
+          }
+          get https://github.com/zegl/kube-score/releases/download/v1.20.0/kube-score_1.20.0_linux_amd64.tar.gz ff777b4b3f45905b2d22c69e93c57a7a170e61529a79d54e59cb95cca4bc2a55 kube-score
+          get https://github.com/FairwindsOps/polaris/releases/download/v10.2.9/polaris_10.2.9_linux_amd64.tar.gz 640b40ab485fd4bf139ab7f3b0cecaa2ac678955d6dd165f09d2eacac1b9f666 polaris
+          get https://github.com/aquasecurity/trivy/releases/download/v0.69.3/trivy_0.69.3_Linux-64bit.tar.gz 1816b632dfe529869c740c0913e36bd1629cb7688bd5634f4a858c1d57c88b75 trivy
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          pip install "git+https://github.com/ClariOps/kostral.git@3483a1481e6aad51ef0683ed13be94b085be0785"
+
+      - name: Helm render
+        run: |
+          helm lint mychart
+          helm template demo ./mychart --skip-tests > rendered.yaml
+
+      - name: kube-score
+        if: ${{ !cancelled() }}
+        run: kube-score score rendered.yaml --ignore-test pod-networkpolicy
+
+      - name: Polaris
+        if: ${{ !cancelled() }}
+        run: polaris audit --audit-path rendered.yaml --format pretty --only-show-failed-tests --set-exit-code-on-danger
+
+      - name: Trivy
+        if: ${{ !cancelled() }}
+        run: trivy config --skip-check-update --exit-code 1 --severity HIGH,CRITICAL rendered.yaml
+
+      - name: koss
+        if: ${{ !cancelled() }}
+        run: koss explain rendered.yaml
