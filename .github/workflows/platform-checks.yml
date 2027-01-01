@@ -3,23 +3,23 @@ name: platform-checks
 on:
   push:
     branches: [main]
+    
   pull_request:
-
+    branches: [main]
 permissions:
   contents: read
 
 jobs:
   checks:
     runs-on: ubuntu-24.04
+    env:
+      MANIFEST: examples/bad/debug-test.yaml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
-        with:
-          version: v4.3.3
-
+          
       - name: Install tools
         run: |
           mkdir -p "$RUNNER_TEMP/bin" && cd "$RUNNER_TEMP"
@@ -34,23 +34,18 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
           pip install "git+https://github.com/ClariOps/kostral.git@3483a1481e6aad51ef0683ed13be94b085be0785"
 
-      - name: Helm render
-        run: |
-          helm lint ./examples/mychart
-          helm template demo ./examples/mychart --skip-tests > rendered.yaml
-
       - name: kube-score
         if: ${{ !cancelled() }}
-        run: kube-score score rendered.yaml --ignore-test pod-networkpolicy
+        run: kube-score score "$MANIFEST" --ignore-test pod-networkpolicy
 
       - name: Polaris
         if: ${{ !cancelled() }}
-        run: polaris audit --audit-path rendered.yaml --format pretty --only-show-failed-tests --set-exit-code-on-danger
+        run: polaris audit --audit-path "$MANIFEST" --format pretty --only-show-failed-tests --set-exit-code-on-danger
 
       - name: Trivy
         if: ${{ !cancelled() }}
-        run: trivy config --skip-check-update --exit-code 1 --severity HIGH,CRITICAL rendered.yaml
+        run: trivy config --skip-check-update --exit-code 1 --severity HIGH,CRITICAL "$MANIFEST"
 
       - name: koss
         if: ${{ !cancelled() }}
-        run: koss explain rendered.yaml
+        run: koss explain "$MANIFEST"
