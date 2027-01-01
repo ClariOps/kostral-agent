@@ -16,3 +16,6 @@ rbac/*
 .terraform.tfstate.lock.info
 *.tflock
 
+gate.log
+proposal.json
+
