@@ -1,2 +1,18 @@
 __pycache__
 .venv
+rbac/*
+
+!rbac/agent.yaml
+
+/*.kubeconfig
+
+**/.terraform/*
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+
+# State lock files (local runtime locks)
+.terraform.tfstate.lock.info
+*.tflock
+

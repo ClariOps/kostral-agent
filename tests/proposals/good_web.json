@@ -1,0 +1,7 @@
+{
+  "namespace": "test",
+  "service": "web",
+  "action": "set_service_selector",
+  "value": {"app": "web"},
+  "reason": "Service selects app=web-frontend but the pods are labelled app=web, so it has no endpoints"
+}

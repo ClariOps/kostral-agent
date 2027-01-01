@@ -4,7 +4,8 @@ from kubernetes import client, config
 config.load_kube_config()
 core = client.CoreV1Api()
 discovery = client.DiscoveryV1Api()
-
+me = client.AuthenticationV1Api().create_self_subject_review(client.V1SelfSubjectReview())
+print("Running as:", me.status.user_info.username)
 
 def _state(state):
     if not state:

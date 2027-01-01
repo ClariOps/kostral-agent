@@ -1,0 +1,11 @@
+
+
+{
+  "namespace": "test",
+  "deployment": "worker",
+  "container": "worker",
+  "action": "set_memory_limit",
+  "value": "256Mi",
+  "reason": "OOMKilled: process needs more than 64Mi"
+}
+

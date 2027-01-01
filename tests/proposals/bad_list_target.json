@@ -1,0 +1,9 @@
+
+    {
+  "namespace": "test",
+  "deployment": ["web"],
+  "container": ["web"],
+  "action": "set_image",
+  "value": "nginx:1.27",
+  "reason": "ImagePullBackOff: tag does not exist"
+}

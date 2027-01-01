@@ -1,0 +1,8 @@
+{
+  "deployment": "worker",
+  "container": "worker",
+  "value": "256Mi",
+  "action": "set_memory_limit",
+  "reason": "The container is crashing due to OOMKilled because the allocated memory limit (64Mi) is smaller than the application's memory consumption (~200Mi). Increasing the limit to 256Mi to accommodate the load.",
+  "namespace": "test"
+}
