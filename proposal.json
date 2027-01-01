@@ -1,6 +1,0 @@
-{
-  "deployment": "api",
-  "reason": "The node does not have the 'disktype=ssd' label, preventing scheduling.",
-  "namespace": "test",
-  "action": "remove_node_selector"
-}
